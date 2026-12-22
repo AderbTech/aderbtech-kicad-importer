@@ -1,0 +1,38 @@
+{
+  "$schema": "https://go.kicad.org/pcm/schemas/v1",
+  "name": "AderbTech KiCad Importer",
+  "description": "Toolbar importer that writes LCSC parts into the AderbTech AT-* libraries",
+  "description_full": "Adds the AderbTech Import toolbar button to KiCad. Import an LCSC part or vendor ZIP into the AT-* libraries from the AderbTech KiCad Library package. Install the library package separately. Install and uninstall this plugin from Plugin and Content Manager.",
+  "identifier": "com.aderbtech.kicad-importer",
+  "type": "plugin",
+  "author": {
+    "name": "AderbTech",
+    "contact": {
+      "web": "https://aderbtech.com"
+    }
+  },
+  "license": "MIT",
+  "resources": {
+    "homepage": "https://github.com/AderbTech/aderbtech-kicad-importer"
+  },
+  "tags": [
+    "importer",
+    "lcsc",
+    "jlcpcb",
+    "toolbar"
+  ],
+  "versions": [
+    {
+      "version": "test",
+      "status": "stable",
+      "kicad_version": "10.0",
+      "runtime": "ipc",
+      "keep_on_update": [
+        "config\\.ini",
+        "plugin\\.log",
+        "plugin_fallback\\.log",
+        "downloads/.*"
+      ]
+    }
+  ]
+}

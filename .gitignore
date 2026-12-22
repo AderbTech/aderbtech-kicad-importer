@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+plugin/plugin.log
+plugin/plugin_fallback.log
+plugin/config.ini
+plugin/downloads/
+
+.hypothesis/

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://go.kicad.org/api/schemas/v1",
+  "identifier": "com.aderbtech.kicad-importer",
+  "name": "AderbTech KiCad Importer",
+  "description": "Import LCSC parts into the AderbTech AT-* KiCad libraries",
+  "runtime": {
+    "type": "python",
+    "version": "3"
+  },
+  "actions": [
+    {
+      "identifier": "aderbtech-import-action",
+      "name": "AderbTech Import",
+      "description": "Import an LCSC part into the AderbTech AT-* libraries",
+      "show-button": true,
+      "scopes": [
+        "schematic",
+        "pcb",
+        "project_manager"
+      ],
+      "entrypoint": "impart_action.py",
+      "icons-light": [
+        "icon.png",
+        "icon_64.png"
+      ],
+      "icons-dark": [
+        "icon.png",
+        "icon_64.png"
+      ]
+    }
+  ]
+}
