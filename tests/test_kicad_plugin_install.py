@@ -124,7 +124,7 @@ def test_plugin_zip_contains_plugin_json_and_modules(tmp_path: Path) -> None:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
     from build_pcm_package import build
 
-    zip_path = build(version="test")
+    zip_path = build(version="2026.12.22", out_dir=tmp_path / "dist")
     with zipfile.ZipFile(zip_path) as zf:
         names = set(zf.namelist())
     assert "metadata.json" in names
