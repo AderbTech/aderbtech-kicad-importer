@@ -60,6 +60,7 @@ class impartGUI(wx.Dialog):
         self.m_choiceComponentType = wx.Choice(
             self, wx.ID_ANY, wx.DefaultPosition, wx.DefaultSize, [], 0
         )
+        self.m_choiceComponentType.Append("Auto", "")
         for comp_type in (
             "RES",
             "CAP",

@@ -188,12 +188,12 @@ KEYWORD_MAP: list[dict] = [
     {
         "type": "RES",
         "keywords": ["resistor", "resistance"],
-        "excludes": ["ntc", "varistor", "fuse"],
+        "excludes": ["ntc", "varistor", "fuse", "ptc", "thermistor"],
         "cat_match": set(),
     },
     {
         "type": "CAP",
-        "keywords": ["capacitor"],
+        "keywords": ["capacitor", "mlcc"],
         "excludes": [],
         "cat_match": set(),
     },
@@ -211,38 +211,84 @@ KEYWORD_MAP: list[dict] = [
     },
     {
         "type": "DIODE",
-        "keywords": ["diode", "esd", "tvs"],
+        "keywords": ["diode", "esd", "tvs", "rectifier", "bridge rectifier"],
         "excludes": ["led"],
         "cat_match": set(),
     },
     {
         "type": "LED",
         "keywords": ["led", "light emitting"],
-        "excludes": [],
+        "excludes": ["oled", "led driver"],
         "cat_match": set(),
     },
     {
         "type": "TRANS",
-        "keywords": ["mosfet", "transistor", "n-channel", "p-channel", "npn", "pnp", "triac", "scr"],
+        "keywords": ["mosfet", "transistor", "n-channel", "p-channel", "npn", "pnp", "triac", "scr", "igbt", "jfet"],
         "excludes": [],
         "cat_match": set(),
     },
     {
         "type": "PMIC",
-        "keywords": ["buck", "boost", "regulator", "switching regulator", "ldo", "battery charging", "battery management"],
+        "keywords": [
+            "buck",
+            "boost",
+            "regulator",
+            "switching regulator",
+            "ldo",
+            "battery charging",
+            "battery management",
+            "battery charger",
+            "ac dc converter",
+            "dc-dc converter",
+            "dc/dc converter",
+            "ac/dc",
+            "power module",
+        ],
         "excludes": [],
         "cat_match": set(),
     },
     {
         "type": "CONN",
-        "keywords": ["connector", "receptacle", "plug", "socket", "header"],
-        "excludes": [],
+        "keywords": [
+            "connector",
+            "receptacle",
+            "plug",
+            "socket",
+            "header",
+            "terminal block",
+            "quick connect",
+            "quick disconnect",
+            "barrier strip",
+            "xt30",
+            "xt60",
+            "xt90",
+        ],
+        "excludes": ["plug-in"],
         "cat_match": set(),
     },
     {
         "type": "SENSOR",
-        "keywords": ["sensor", "accelerometer", "thermistor", "ntc", "humidity", "temperature", "current sensor"],
-        "excludes": [],
+        "keywords": [
+            "sensor",
+            "accelerometer",
+            "thermistor",
+            "ntc",
+            "humidity",
+            "temperature",
+            "current sensor",
+            "sht30",
+            "sht31",
+            "sht40",
+            "sgp30",
+            "voc",
+            "barometer",
+            "gyroscope",
+            "magnetometer",
+            "hall effect",
+            "proximity",
+            "%rh",
+        ],
+        "excludes": ["fuse", "varistor"],
         "cat_match": set(),
     },
     {
@@ -254,7 +300,7 @@ KEYWORD_MAP: list[dict] = [
     {
         "type": "SWITCH",
         "keywords": ["switch", "tactile", "button"],
-        "excludes": [],
+        "excludes": ["switching", "analog switch", "switch mode"],
         "cat_match": set(),
     },
     {
@@ -271,26 +317,98 @@ KEYWORD_MAP: list[dict] = [
     },
     {
         "type": "MODULE",
-        "keywords": ["module"],
+        "keywords": [
+            "module",
+            "esp-wroom",
+            "esp32-wroom",
+            "esp32-s3",
+            "esp8266ex",
+            "wi-fi",
+            "wifi",
+            "bluetooth",
+            "lora",
+            "gnss",
+            "gps module",
+        ],
         "excludes": [],
         "cat_match": {"IoT/Communication Modules"},
     },
     {
         "type": "MCU",
-        "keywords": ["microcontroller", "microprocessor"],
+        "keywords": ["microcontroller", "microprocessor", "mcu"],
         "excludes": [],
         "cat_match": {"Embedded Processors & Controllers", "Single Chip Microcomputer"},
     },
     {
         "type": "IC",
-        "keywords": [],   # matches any remaining component (see logic below)
-        "excludes": [],
-        "cat_match": set(),
-        "_catch_all": True,
+        "keywords": [
+            " ic ",
+            "amplifier",
+            "op-amp",
+            "op amp",
+            "comparator",
+            "adc",
+            "dac",
+            "eeprom",
+            "flash",
+            "sram",
+            "memory",
+            "transceiver",
+            "driver",
+            "buffer",
+            "inverter",
+            "logic",
+            "flip flop",
+            "flip-flop",
+            "gates and inverters",
+            "level shifter",
+            "translator",
+            "multiplexer",
+            "mux",
+            "demux",
+            "shift register",
+            "counter",
+            "timer",
+            "rtc",
+            "real time clock",
+            "controller",
+            "interface",
+            "usb hub",
+            "uart",
+            "rs485",
+            "rs-485",
+            "can transceiver",
+            "ethernet",
+            "energy metering",
+            "current regulation",
+            "supervisor",
+            "watchdog",
+            "codec",
+            "dsp",
+            "fpga",
+            "cpld",
+            "expander",
+            "io expander",
+            "gpio",
+            "analog switch",
+            "digital isolator",
+            "isolator",
+        ],
+        "excludes": ["fuse", "varistor", "buzzer", "ptc"],
+        "cat_match": {
+            "Logic ICs",
+            "Interface ICs",
+            "Memory",
+            "Amplifiers",
+            "Data Acquisition",
+            "Drivers",
+            "Clock/Timing",
+            "Integrated Circuits (ICs)",
+        },
     },
     {
         "type": "OTHER",
-        "keywords": [],   # absolute fallback
+        "keywords": [],
         "excludes": [],
         "cat_match": set(),
         "_fallback": True,
@@ -299,43 +417,144 @@ KEYWORD_MAP: list[dict] = [
 
 
 def classify_component(description: str, category: str = "") -> str:
-    """Classify a component by its description (and optional LCSC category).
-
-    Returns one of the 18 defined Component Type strings:
-    ``RES | CAP | IND | FILTER | DIODE | LED | TRANS | PMIC | CONN | SENSOR |
-    OPTO | SWITCH | RELAY | XTAL | MODULE | MCU | IC | OTHER``
-
-    Classification uses priority-ordered keyword matching (first match wins).
-    All comparisons are case-insensitive.  Exclusion rules prevent false
-    positives (e.g. an NTC Thermistor is SENSOR, not RES).
-
-    The function always returns a non-empty string; the fallback is ``OTHER``.
-    """
-    desc_lower = description.lower()
+    """Classify a component by its description (and optional LCSC category)."""
+    desc_lower = f" {description.lower()} "
     cat_stripped = category.strip()
 
     for entry in KEYWORD_MAP:
-        # IC is a catch-all for anything not matched by higher-priority rules.
-        # OTHER is the absolute fallback — it always matches.
-        if entry.get("_catch_all") or entry.get("_fallback"):
+        if entry.get("_fallback"):
             return entry["type"]
 
-        # Check whether any exclusion keyword appears in the description.
         excluded = any(excl.lower() in desc_lower for excl in entry["excludes"])
         if excluded:
             continue
 
-        # Check keyword match in description (case-insensitive).
         keyword_hit = any(kw.lower() in desc_lower for kw in entry["keywords"])
-
-        # Check category match (exact, case-sensitive as stored in LCSC data).
         cat_hit = cat_stripped in entry["cat_match"]
 
         if keyword_hit or cat_hit:
             return entry["type"]
 
-    # Should never reach here because OTHER is the last entry, but be safe.
     return "OTHER"
+
+
+# ---------------------------------------------------------------------------
+# Field normalization, Manufacturer cleanup & Reference prefix routing
+# ---------------------------------------------------------------------------
+
+MANDATORY_FIELDS: tuple[str, ...] = (
+    "Description",
+    "Manufacturer",
+    "MPN",
+    "LCSC Part",
+    "Supplier 1",
+    "Supplier 1 PN",
+    "Supplier 2",
+    "Supplier 2 PN",
+    "Price",
+    "Price Date",
+)
+
+_CJK_PARENS_RE = re.compile(
+    r"\s*[(\uFF08][^)\uFF09]*[\u4e00-\u9fff][^)\uFF09]*[)\uFF09]\s*$"
+)
+
+_HIGH_POWER_CONN_KEYWORDS: tuple[str, ...] = (
+    "terminal block",
+    "screw terminal",
+    "pluggable terminal",
+    "barrier strip",
+    "wj15edg",
+    "xt30",
+    "xt60",
+    "xt90",
+    "dc power",
+    "power jack",
+    "power plug",
+    "power connector",
+    "quick connect",
+    "quick disconnect",
+    "faston",
+    "spade",
+    "db125",
+    "db126",
+    "db128",
+    "jl301",
+    "kf301",
+    "kf128",
+    "kf2edg",
+    "high current",
+    "high-current",
+)
+
+_CURRENT_RATING_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s*a\b", re.IGNORECASE)
+
+
+def clean_manufacturer(value: str) -> str:
+    """Strip trailing parenthesised CJK/Chinese text from a Manufacturer name."""
+    if not value:
+        return ""
+    return _CJK_PARENS_RE.sub("", value).strip()
+
+
+def is_high_power_connector(description: str = "", name: str = "", mpn: str = "") -> bool:
+    """Return True if a connector is high-power (>= 5A or terminal block / power type)."""
+    haystack = f"{description} {name} {mpn}".lower()
+    if any(kw in haystack for kw in _HIGH_POWER_CONN_KEYWORDS):
+        return True
+    for m in _CURRENT_RATING_RE.finditer(description or ""):
+        try:
+            if float(m.group(1)) >= 5.0:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def normalize_reference_prefix(
+    comp_type: str,
+    current_ref: str = "",
+    description: str = "",
+    name: str = "",
+    mpn: str = "",
+) -> str:
+    """Return the deterministic KiCad Reference prefix for a component type."""
+    ctype = (comp_type or "").strip().upper()
+    ref_upper = (current_ref or "").strip().upper()
+    haystack = f"{description} {name} {mpn}".lower()
+
+    if ctype in {"IC", "MCU", "PMIC", "MODULE", "SENSOR", "OPTO"}:
+        return "U"
+    if ctype == "CAP":
+        return "C"
+    if ctype == "RES":
+        if ref_upper == "RN" or any(
+            kw in haystack for kw in ("resistor network", "resistor array", "chip array")
+        ):
+            return "RN"
+        return "R"
+    if ctype in {"IND", "FILTER"}:
+        return "L"
+    if ctype == "DIODE":
+        return "D"
+    if ctype == "LED":
+        return "LED"
+    if ctype == "TRANS":
+        return "Q"
+    if ctype == "RELAY":
+        return "K"
+    if ctype == "SWITCH":
+        return "SW"
+    if ctype == "XTAL":
+        return "X"
+    if ctype == "CONN":
+        return "P" if is_high_power_connector(description, name, mpn) else "J"
+    if ctype == "OTHER":
+        if any(kw in haystack for kw in ("fuse", "ptc", "polyfuse")):
+            return "F"
+        return "U"
+    return current_ref or "U"
+
 
 # ---------------------------------------------------------------------------
 # Key Attributes fetcher and parser
@@ -690,7 +909,14 @@ _CAP_PROP_SPEC = (
     ("Manufacturer", "0 -12.7 0", True),
     ("MPN", "0 -15.24 0", True),
     ("LCSC Part", "0 -17.78 0", True),
+    ("Supplier 1", "0 0 0", True),
+    ("Supplier 1 PN", "0 0 0", True),
+    ("Supplier 2", "0 0 0", True),
+    ("Supplier 2 PN", "0 0 0", True),
+    ("Price", "0 0 0", True),
+    ("Price Date", "0 0 0", True),
     ("ki_keywords", "0 0 0", True),
+    ("ki_description", "0 0 0", True),
 )
 
 
@@ -839,16 +1065,27 @@ def capacitor_symbol_block(name: str, fields: dict[str, str]) -> str:
 def apply_capacitor_template(block: str, lcsc_part: str = "") -> str:
     """Restyle a staged capacitor symbol onto the CL21A226MAYNNNE template."""
     name = _extract_symbol_name(block) or lcsc_part or "CAP"
+    ki_desc = _extract_property(block, "ki_description") or ""
+    desc = _extract_property(block, "Description") or ki_desc
+    lcsc = _extract_property(block, "LCSC Part") or lcsc_part
+    mfr = clean_manufacturer(_extract_property(block, "Manufacturer") or "")
     fields = {
-        "Reference": _extract_property(block, "Reference") or "C",
+        "Reference": "C",
         "Value": _extract_property(block, "Value") or name,
         "Footprint": _extract_property(block, "Footprint") or "",
         "Datasheet": _extract_property(block, "Datasheet") or "",
-        "Description": _extract_property(block, "Description") or "",
-        "Manufacturer": _extract_property(block, "Manufacturer") or "",
+        "Description": desc,
+        "Manufacturer": mfr,
         "MPN": _extract_property(block, "MPN") or "",
-        "LCSC Part": _extract_property(block, "LCSC Part") or lcsc_part,
+        "LCSC Part": lcsc,
+        "Supplier 1": _extract_property(block, "Supplier 1") or ("LCSC" if lcsc else ""),
+        "Supplier 1 PN": _extract_property(block, "Supplier 1 PN") or lcsc,
+        "Supplier 2": _extract_property(block, "Supplier 2") or "DigiKey",
+        "Supplier 2 PN": _extract_property(block, "Supplier 2 PN") or "",
+        "Price": _extract_property(block, "Price") or "",
+        "Price Date": _extract_property(block, "Price Date") or "",
         "ki_keywords": _extract_property(block, "ki_keywords") or "",
+        "ki_description": ki_desc or desc,
     }
     return capacitor_symbol_block(name, fields)
 
@@ -1007,8 +1244,22 @@ def write_at_libraries(
                                     + f'\n{_indent})'
                                     + _trailing
                                 )
+                    part_meta = classified_components.get(part_number, {})
                     if comp_type == "CAP":
                         block = apply_capacitor_template(block, part_number)
+                    block = ensure_mandatory_fields(
+                        block,
+                        comp_type=comp_type,
+                        lcsc_part=part_number,
+                        description=(ki_descriptions or {}).get(part_number, "") or part_meta.get("description", ""),
+                        manufacturer=part_meta.get("manufacturer", ""),
+                        mpn=part_meta.get("mfr_part", ""),
+                        supplier2=part_meta.get("supplier2", "DigiKey"),
+                        supplier2_pn=part_meta.get("supplier2_pn", ""),
+                        price=part_meta.get("price", ""),
+                        price_date=part_meta.get("price_date", ""),
+                        normalize_ref=True,
+                    )
                     new_blocks.append(block)
                     existing_names.add(name)
 
@@ -1100,6 +1351,86 @@ def _set_property(block: str, prop_name: str, value: str) -> str:
 def _inject_ki_description(block: str, ki_desc: str) -> str:
     """Inject or overwrite the ``ki_description`` property in a symbol block."""
     return _set_property(block, "ki_description", ki_desc)
+
+
+def _escape_prop_value(value: str) -> str:
+    """Escape backslashes and double quotes for KiCad S-expression property strings."""
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def ensure_mandatory_fields(
+    block: str,
+    *,
+    comp_type: str | None = None,
+    lcsc_part: str = "",
+    description: str = "",
+    manufacturer: str = "",
+    mpn: str = "",
+    supplier2: str = "DigiKey",
+    supplier2_pn: str = "",
+    price: str = "",
+    price_date: str = "",
+    normalize_ref: bool = True,
+) -> str:
+    """Ensure all mandatory AderbTech symbol properties are present and normalized."""
+    sym_name = _extract_symbol_name(block) or ""
+    ki_desc = (_extract_property(block, "ki_description") or "").strip()
+    existing_desc = (_extract_property(block, "Description") or "").strip()
+    resolved_desc = (description or "").strip() or existing_desc or ki_desc
+
+    existing_mfr = (_extract_property(block, "Manufacturer") or "").strip()
+    resolved_mfr = clean_manufacturer(existing_mfr or manufacturer)
+
+    existing_mpn = (_extract_property(block, "MPN") or "").strip()
+    resolved_mpn = existing_mpn or (mpn or "").strip()
+
+    existing_lcsc = (_extract_property(block, "LCSC Part") or "").strip()
+    resolved_lcsc = existing_lcsc or (lcsc_part or "").strip()
+
+    existing_s1 = (_extract_property(block, "Supplier 1") or "").strip()
+    existing_s1_pn = (_extract_property(block, "Supplier 1 PN") or "").strip()
+    resolved_s1 = existing_s1 or ("LCSC" if resolved_lcsc else "")
+    resolved_s1_pn = existing_s1_pn or resolved_lcsc
+
+    existing_s2 = (_extract_property(block, "Supplier 2") or "").strip()
+    existing_s2_pn = (_extract_property(block, "Supplier 2 PN") or "").strip()
+    resolved_s2 = (supplier2 or "").strip() if supplier2_pn else (existing_s2 or (supplier2 or "DigiKey").strip())
+    resolved_s2_pn = (supplier2_pn or "").strip() or existing_s2_pn
+
+    existing_price = (_extract_property(block, "Price") or "").strip()
+    existing_pdate = (_extract_property(block, "Price Date") or "").strip()
+    resolved_price = (price or "").strip() or existing_price
+    resolved_pdate = (price_date or "").strip() or existing_pdate
+    if not resolved_price:
+        resolved_pdate = ""
+
+    if normalize_ref and comp_type:
+        current_ref = _extract_property(block, "Reference") or ""
+        new_ref = normalize_reference_prefix(
+            comp_type,
+            current_ref=current_ref,
+            description=resolved_desc,
+            name=sym_name,
+            mpn=resolved_mpn,
+        )
+        block = _set_property(block, "Reference", new_ref)
+
+    updates = (
+        ("Description", resolved_desc),
+        ("Manufacturer", resolved_mfr),
+        ("MPN", resolved_mpn),
+        ("LCSC Part", resolved_lcsc),
+        ("Supplier 1", resolved_s1),
+        ("Supplier 1 PN", resolved_s1_pn),
+        ("Supplier 2", resolved_s2),
+        ("Supplier 2 PN", resolved_s2_pn),
+        ("Price", resolved_price),
+        ("Price Date", resolved_pdate),
+    )
+    for prop_name, prop_val in updates:
+        block = _set_property(block, prop_name, _escape_prop_value(prop_val))
+
+    return block
 
 
 # ---------------------------------------------------------------------------
@@ -1735,6 +2066,16 @@ def backfill_ki_descriptions(symbols_dir: Path, force: bool = False) -> dict:
             ki_desc = resolve_ki_description(lcsc_part, mpn=mpn)
             print(f"→ {ki_desc!r}", flush=True)
 
+            if not ki_desc and not existing_ki_desc:
+                logger.warning(
+                    "backfill_ki_descriptions: could not resolve description for %s (%s)",
+                    sym_name,
+                    lcsc_part,
+                )
+                warnings += 1
+                updated_blocks.append(block)
+                continue
+
             # Inject or overwrite ki_description (empty string clears a bad value)
             updated_block = _inject_ki_description(block, ki_desc)
             updated_blocks.append(updated_block)
@@ -1799,12 +2140,45 @@ def import_lcsc_part(
             )
     else:
         comp_type = classify_component(description)
+    # Extract MPN from staged symbol so secondary supplier lookup can run
+    staged_mpn = ""
+    staged_sym_path = downloads_dir / part_number / f"{part_number}.kicad_sym"
+    if staged_sym_path.is_file():
+        try:
+            staged_blocks = _extract_symbol_blocks(staged_sym_path.read_text(encoding="utf-8"))
+            if staged_blocks:
+                staged_mpn = (_extract_property(staged_blocks[0], "MPN") or "").strip()
+        except Exception:  # noqa: BLE001
+            staged_mpn = ""
+
+    supplier2_name = "DigiKey"
+    supplier2_pn = ""
+    price_str = ""
+    price_date = ""
+    if staged_mpn:
+        try:
+            from supplier_lookup import lookup_secondary_supplier
+        except ImportError:
+            from .supplier_lookup import lookup_secondary_supplier  # type: ignore[no-redef]
+        secondary = lookup_secondary_supplier(staged_mpn)
+        if secondary is not None:
+            supplier2_name = secondary.supplier
+            supplier2_pn = secondary.part_number
+            price_str = secondary.formatted_price()
+            price_date = secondary.price_date
+            if not description and secondary.description:
+                description = secondary.description
+
     meta = {
         "description": description,
         "package": "",
         "manufacturer": "",
-        "mfr_part": "",
+        "mfr_part": staged_mpn,
         "type": comp_type,
+        "supplier2": supplier2_name,
+        "supplier2_pn": supplier2_pn,
+        "price": price_str,
+        "price_date": price_date,
     }
     ki_descriptions = {part_number: description} if description else None
     write_at_libraries(

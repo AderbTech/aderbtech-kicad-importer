@@ -830,10 +830,13 @@ class ImpartFrontend(impartGUI):
         dlg.Destroy()
         event.Skip()
 
-    def _selected_component_type(self) -> str:
+    def _selected_component_type(self) -> str | None:
         selection = self.m_choiceComponentType.GetSelection()
+        if selection == wx.NOT_FOUND:
+            return None
         client = self.m_choiceComponentType.GetClientData(selection)
-        return str(client or "RES")
+        value = str(client or "").strip()
+        return value or None
 
     def _log(self, message: str) -> None:
         self.backend.print_to_buffer(message)
@@ -864,15 +867,16 @@ class ImpartFrontend(impartGUI):
         self._import_component_zip(zip_path, self._selected_component_type())
         event.Skip()
 
-    def _import_component_zip(self, zip_path: str, comp_type: str) -> None:
-        self._log(f"Importing {os.path.basename(zip_path)} into AT-{comp_type}")
+    def _import_component_zip(self, zip_path: str, comp_type: str | None) -> None:
+        resolved_type = comp_type or "OTHER"
+        self._log(f"Importing {os.path.basename(zip_path)} into AT-{resolved_type}")
         try:
             layout = self._library_layout()
             from aderbtech_import import import_zip_into_library
 
             symbol = import_zip_into_library(
                 Path(zip_path),
-                comp_type,
+                resolved_type,
                 symbols_dir=layout.symbols,
                 footprints_dir=layout.footprints,
                 models_dir=layout.models,
@@ -883,7 +887,7 @@ class ImpartFrontend(impartGUI):
             logging.exception("ZIP import failed")
             wx.MessageBox(str(exc), "Import ZIP", wx.OK | wx.ICON_ERROR)
             return
-        self._log(f"Imported {symbol} into AT-{comp_type} ({layout.label})")
+        self._log(f"Imported {symbol} into AT-{resolved_type} ({layout.label})")
 
     def ButtomManualImport(self, event: wx.CommandEvent) -> None:
         """Handle manual EasyEDA import."""

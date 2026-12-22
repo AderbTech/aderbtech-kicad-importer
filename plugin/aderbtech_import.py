@@ -42,6 +42,7 @@ def merge_library_output(
         _extract_symbol_blocks,
         _extract_symbol_name,
         _rewrite_symbol_file,
+        ensure_mandatory_fields,
     )
 
     symbol_name = ""
@@ -70,10 +71,15 @@ def merge_library_output(
             for block in blocks
             if (name := _extract_symbol_name(block))
         }
+        comp_type = lib_name.removeprefix("AT-")
         for block in incoming:
             name = _extract_symbol_name(block)
             if name:
-                by_name[name] = block
+                by_name[name] = ensure_mandatory_fields(
+                    block,
+                    comp_type=comp_type,
+                    normalize_ref=True,
+                )
                 symbol_name = name
         _rewrite_symbol_file(dest_sym, header, list(by_name.values()))
 

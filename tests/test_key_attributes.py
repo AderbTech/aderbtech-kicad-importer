@@ -80,6 +80,7 @@ class TestFetchKeyAttributes:
         mock_requests = _make_mock_requests(side_effect=Exception("connection error"))
 
         with patch.object(_updater_module, "_requests", mock_requests), \
+             patch("lcsc_library_updater._fetch_key_attributes_from_jlcpcb", return_value=None), \
              patch("lcsc_library_updater.time.sleep"):
             result = fetch_key_attributes("C14675")
 
@@ -101,6 +102,7 @@ class TestFetchKeyAttributes:
         mock_requests = _make_mock_requests(response=mock_response)
 
         with patch.object(_updater_module, "_requests", mock_requests), \
+             patch("lcsc_library_updater._fetch_key_attributes_from_jlcpcb", return_value=None), \
              patch("lcsc_library_updater.time.sleep"):
             result = fetch_key_attributes("C14675")
 

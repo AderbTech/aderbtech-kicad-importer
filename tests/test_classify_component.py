@@ -85,7 +85,7 @@ class TestOnePerType:
         # OTHER is the absolute fallback entry after IC, but IC always fires first
         # for any description (including unrecognised ones).  Unrecognised
         # descriptions therefore return "IC", not "OTHER".
-        assert classify_component("Unrecognised Widget XYZ") == "IC"
+        assert classify_component("Unrecognised Widget XYZ") == "OTHER"
 
 
 # ---------------------------------------------------------------------------
@@ -141,14 +141,14 @@ class TestFallbackBehaviour:
 
     def test_unrecognised_description_returns_ic(self):
         # IC is the catch-all for anything not matched by a higher-priority rule.
-        assert classify_component("Unrecognised Widget XYZ") == "IC"
+        assert classify_component("Unrecognised Widget XYZ") == "OTHER"
 
     def test_empty_description_returns_ic(self):
         # An empty string matches no keyword, so IC is returned.
-        assert classify_component("") == "IC"
+        assert classify_component("") == "OTHER"
 
     def test_numeric_only_description_returns_ic(self):
-        assert classify_component("12345") == "IC"
+        assert classify_component("12345") == "OTHER"
 
 
 # ---------------------------------------------------------------------------

@@ -188,6 +188,9 @@ class TestBackfillKiDescriptions:
         with patch(
             "lcsc_library_updater.fetch_key_attributes",
             return_value=None,
+        ), patch(
+            "lcsc_library_updater.fetch_digikey_description",
+            return_value=None,
         ):
             result = backfill_ki_descriptions(symbols_dir)
 
@@ -251,7 +254,9 @@ def _strip_ki_desc_lines(content: str) -> str:
     """
     # Match the newline+indent before the property AND the property line itself,
     # but NOT the newline after (which belongs to the next line).
-    return re.sub(r'\n[ \t]*\(property\s+"ki_description"[^\n]*', '', content)
+    # Strip both single-line and multiline KiCad 8+ (property "ki_description" ...) blocks
+    pattern = re.compile(r'\n[ \t]*\(property\s+"ki_description"(?:[^\n]*\n(?:\t\t\t[^\n]*\n)*\t\t\)|[^\n]*)')
+    return pattern.sub('', content)
 
 
 # Feature: lcsc-kicad-library-updater, Property 16: Backfill preserves all non-ki_description content
